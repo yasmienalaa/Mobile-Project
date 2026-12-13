@@ -35,6 +35,24 @@ class CourseRepository(context: Context, private val database: AppDatabase) {
     private val main = Handler(Looper.getMainLooper())
     private val preferences = appContext.getSharedPreferences(SESSION_PREFERENCES, Context.MODE_PRIVATE)
 
+    fun loadUserById(userId: Long, onComplete: (Result<UserEntity?>) -> Unit) {
+        io.execute {
+            val result = runCatching { runBlocking { database.userDao().findById(userId) } }
+            main.post { onComplete(result) }
+        }
+    }
+
+    fun validateAdminRole(userId: Long, onComplete: (Result<Boolean>) -> Unit) {
+        io.execute {
+            val result = runCatching {
+                runBlocking {
+                    database.userDao().findById(userId)?.role?.equals("ADMIN", ignoreCase = true) == true
+                }
+            }
+            main.post { onComplete(result) }
+        }
+    }
+
     fun setActiveUserId(userId: Long) {
         preferences.edit().putLong(ACTIVE_USER_ID, userId).apply()
     }

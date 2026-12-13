@@ -24,6 +24,14 @@
             android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
+            android:id="@+id/aiAssistantButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:text="AI Assistant"
+            android:textColor="@color/sage_text"
+            android:textStyle="bold" />
+        <TextView
             android:id="@+id/roleToggle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -34,6 +34,7 @@ class ProgressRepository(private val database: AppDatabase) {
             val course = quiz?.let { database.courseDao().getById(it.courseId) }
             val percentage = if (result.maxScore > 0) (result.score * 100) / result.maxScore else 0
             QuizResultSummary(
+                resultId = result.resultId,
                 quizTitle = quiz?.title ?: "Quiz #${result.quizId}",
                 courseTitle = course?.title ?: "Course",
                 score = result.score,

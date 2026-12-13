@@ -1,7 +1,8 @@
-
 package com.example.e_learning.ui
 
 import android.content.Context
+import android.content.Intent
+import com.example.e_learning.quiz.QuizResultActivity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
@@ -91,7 +92,11 @@ class StudentDashboardScreen(
             val row = LayoutInflater.from(context).inflate(R.layout.item_lesson_quiz, quizListContainer, false)
             row.findViewById<TextView>(R.id.quizItemTitle).text = quiz.quizTitle
             row.findViewById<TextView>(R.id.quizItemMeta).text = "${quiz.courseTitle}  ·  Score: ${quiz.score}/${quiz.maxScore} (${quiz.percentage}%)"
-            row.findViewById<View>(R.id.quizItemChevron).visibility = View.GONE
+            row.findViewById<View>(R.id.quizItemChevron).visibility = View.VISIBLE
+            row.setOnClickListener {
+                context.startActivity(Intent(context, QuizResultActivity::class.java)
+                    .putExtra(QuizResultActivity.EXTRA_RESULT_ID, quiz.resultId))
+            }
             quizListContainer.addView(row)
         }
     }
