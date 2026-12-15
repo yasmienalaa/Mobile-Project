@@ -12,12 +12,18 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.e_learning.R
 import com.example.e_learning.agent.AgentController
-import com.example.e_learning.agent.DemoAppInfoTool
 import com.example.e_learning.agent.GeminiService
 import com.example.e_learning.agent.ToolDispatcher
 import com.example.e_learning.auth.Role
 import com.example.e_learning.auth.SessionManager
 import java.util.concurrent.Executors
+import android.content.Intent
+import com.example.e_learning.CourseDetailsActivity
+import com.example.e_learning.LessonDetailsActivity
+import com.example.e_learning.agent.tools.AgentNavAction
+import com.example.e_learning.agent.tools.CourseLessonTools
+import com.example.e_learning.database.AppDatabase
+import java.util.concurrent.atomic.AtomicReference
 
 class AiAssistantActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
@@ -27,6 +33,7 @@ class AiAssistantActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private var controller: AgentController? = null
     private var busy = false
+    private val pendingNavigation = AtomicReference<AgentNavAction?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +70,11 @@ class AiAssistantActivity : AppCompatActivity() {
                 val key = field.text.toString().trim()
                 field.text.clear()
                 if (key.isBlank()) { status.text = "Gemini not connected"; return@setPositiveButton }
-                val dispatcher = ToolDispatcher().apply { register(DemoAppInfoTool()) }
+                val dispatcher = ToolDispatcher().apply {
+                    CourseLessonTools.register(this, AppDatabase.getInstance(this@AiAssistantActivity)) {
+                        pendingNavigation.set(it)
+                    }
+                }
                 val service = GeminiService(key)
                 controller = AgentController(service::generate, dispatcher, studentId)
                 status.text = "Gemini ready • demo tool registered"
@@ -90,6 +101,7 @@ class AiAssistantActivity : AppCompatActivity() {
                 sendButton.isEnabled = true
                 status.text = if (result.isSuccess) "Gemini ready" else "Request failed"
                 addMessage("LearnMate", result.getOrElse { it.message ?: "Unable to contact Gemini" })
+                pendingNavigation.getAndSet(null)?.let(::openScreen)
             }
         }
     }
@@ -110,5 +122,17 @@ class AiAssistantActivity : AppCompatActivity() {
     override fun onDestroy() {
         executor.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun openScreen(action: AgentNavAction) {
+        val intent = when (action) {
+            is AgentNavAction.OpenCourse ->
+                Intent(this, CourseDetailsActivity::class.java)
+                    .putExtra(CourseDetailsActivity.EXTRA_COURSE_ID, action.courseId)
+            is AgentNavAction.OpenLesson ->
+                Intent(this, LessonDetailsActivity::class.java)
+                    .putExtra(LessonDetailsActivity.EXTRA_LESSON_ID, action.lessonId)
+        }
+        startActivity(intent)
     }
 }
