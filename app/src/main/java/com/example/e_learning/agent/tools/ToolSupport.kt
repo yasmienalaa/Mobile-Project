@@ -16,10 +16,9 @@ internal fun toolSchema(required: List<String>, vararg props: Prop): JSONObject 
     props.forEach {
         properties.put(it.name, JSONObject().put("type", it.type).put("description", it.description))
     }
-    return JSONObject()
-        .put("type", "OBJECT")
-        .put("properties", properties)
-        .put("required", JSONArray(required))
+    val schema = JSONObject().put("type", "OBJECT").put("properties", properties)
+    if (required.isNotEmpty()) schema.put("required", JSONArray(required))
+    return schema
 }
 
 internal fun toolError(message: String): JSONObject = JSONObject().put("error", message)
