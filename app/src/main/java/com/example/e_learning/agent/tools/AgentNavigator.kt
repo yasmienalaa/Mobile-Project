@@ -4,6 +4,7 @@ package com.example.e_learning.agent.tools
 sealed interface AgentNavAction {
     data class OpenCourse(val courseId: Long) : AgentNavAction
     data class OpenLesson(val lessonId: Long) : AgentNavAction
+    data class OpenQuiz(val quizId: Long) : AgentNavAction
 }
 
 fun interface AgentNavigator {

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 
     @Query("SELECT * FROM quizzes WHERE quizId = :quizId LIMIT 1") suspend fun getQuizById(quizId: Long): QuizEntity?
     @Query("SELECT * FROM quizzes WHERE lessonId = :lessonId ORDER BY quizId") suspend fun getQuizzesByLesson(lessonId: Long): List<QuizEntity>
+    @Query("SELECT * FROM quizzes WHERE courseId = :courseId ORDER BY quizId") suspend fun getQuizzesByCourse(courseId: Long): List<QuizEntity>
     @Query("SELECT COUNT(*) FROM quizzes WHERE lessonId = :lessonId") suspend fun countQuizzesForLesson(lessonId: Long): Int
     @Query("SELECT * FROM questions WHERE quizId = :quizId ORDER BY position") suspend fun getQuestions(quizId: Long): List<QuestionEntity>
     @Query("SELECT COUNT(*) FROM questions WHERE quizId = :quizId") suspend fun countQuestions(quizId: Long): Int

@@ -54,19 +54,10 @@ class StudentQuizRepository(private val database: AppDatabase) {
         onComplete: (Result<Long>) -> Unit
     ) = execute(onComplete) {
         check(database.enrollmentDao().isEnrolled(userId, quiz.courseId)) { "Enroll in the course to take its quizzes." }
-        val answers = questions.map { q ->
-            val choice = selected[q.questionId]?.takeIf { it in OPTIONS }
-            QuizAnswerEntity(
-                resultId = 0L, questionId = q.questionId, questionText = q.questionText,
-                optionA = q.optionA, optionB = q.optionB, optionC = q.optionC, optionD = q.optionD,
-                selectedOption = choice, correctOption = q.correctOption,
-                pointsAwarded = if (choice == q.correctOption) q.points else 0,
-                maxPoints = q.points, position = q.position
-            )
-        }
+        val answers = QuizScoring.buildAnswers(questions, selected)
         val result = QuizResultEntity(
             userId = userId, quizId = quiz.quizId,
-            score = answers.sumOf { it.pointsAwarded }, maxScore = answers.sumOf { it.maxPoints }
+            score = QuizScoring.score(answers), maxScore = QuizScoring.maxScore(answers)
         )
         resultDao.saveAttempt(result, answers)
     }
@@ -79,9 +70,5 @@ class StudentQuizRepository(private val database: AppDatabase) {
             quizTitle = quizDao.getQuizById(result.quizId)?.title ?: "Quiz",
             answers = resultDao.getAnswersForAttempt(resultId)
         )
-    }
-
-    private companion object {
-        val OPTIONS = listOf("A", "B", "C", "D")
     }
 }
