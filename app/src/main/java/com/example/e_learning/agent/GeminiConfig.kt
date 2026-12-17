@@ -1,10 +1,13 @@
 package com.example.e_learning.agent
 
-/** Local classroom demo: supply key at runtime; never embed a key in the APK or commit one.
- * Direct device requests expose the key to a modified device/network diagnostic. For a deployed
- * app use an authenticated server proxy and keep the Gemini API key on that server.
+/**
+ * CLASSROOM DEMO ONLY.
+ * Paste a NEW Gemini API key here before running the app.
+ * This key is packaged inside the APK and must not be considered secret.
+ * Do not reuse a personal/production key or publish it to a public GitHub repository.
  */
 object GeminiConfig {
-    const val MODEL = "gemini-3.5-flash-lite"
+    const val API_KEY = "YOUR_GEMINI_API_KEY_HERE"
+    const val MODEL = "gemini-2.5-flash-lite"
     const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
 }

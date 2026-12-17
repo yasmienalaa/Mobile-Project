@@ -1,18 +1,17 @@
 package com.example.e_learning.ui
 
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.e_learning.R
 import com.example.e_learning.agent.AgentController
 import com.example.e_learning.agent.GeminiService
+import com.example.e_learning.agent.GeminiConfig
 import com.example.e_learning.agent.ToolDispatcher
 import com.example.e_learning.auth.Role
 import com.example.e_learning.auth.SessionManager
@@ -54,44 +53,25 @@ class AiAssistantActivity : AppCompatActivity() {
         findViewById<View>(R.id.aiBackButton).setOnClickListener { finish() }
         sendButton.setOnClickListener { sendMessage() }
         addMessage("LearnMate", "Hi! I can help explain topics. App-specific tools from the team will be added here.")
-        askForDemoKey(session.userId!!)
+        initializeAgent(session.userId!!)
     }
 
-    private fun askForDemoKey(studentId: Long) {
-        val field = EditText(this).apply {
-            hint = "Gemini API key (temporary, not saved)"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+    private fun initializeAgent(studentId: Long) {
+        val service = GeminiService(GeminiConfig.API_KEY)
+        val dispatcher = ToolDispatcher().apply {
+            val db = AppDatabase.getInstance(this@AiAssistantActivity)
+            val navigator = AgentNavigator { pendingNavigation.set(it) }
+            CourseLessonTools.register(this, db, navigator)
+            QuizTools.register(this, db, navigator, GeminiQuizQuestionGenerator(service))
         }
-        val holder = LinearLayout(this).apply {
-            setPadding(32, 8, 32, 4)
-            addView(field)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Gemini classroom demo")
-            .setMessage("Enter a freshly rotated key. The key is used in memory only and is not saved. For public deployment, use a backend proxy instead.")
-            .setView(holder)
-            .setPositiveButton("Connect") { _, _ ->
-                val key = field.text.toString().trim()
-                field.text.clear()
-                if (key.isBlank()) { status.text = "Gemini not connected"; return@setPositiveButton }
-                val service = GeminiService(key)
-                val dispatcher = ToolDispatcher().apply {
-                    val db = AppDatabase.getInstance(this@AiAssistantActivity)
-                    val navigator = AgentNavigator { pendingNavigation.set(it) }
-                    CourseLessonTools.register(this, db, navigator)
-                    QuizTools.register(this, db, navigator, GeminiQuizQuestionGenerator(service))
-                }
-                controller = AgentController(service::generate, dispatcher, studentId)
-                status.text = "Gemini ready • course, lesson and quiz tools ready"
-            }
-            .setNegativeButton("Cancel") { _, _ -> status.text = "Not connected — reopen this screen to configure" }
-            .show()
+        controller = AgentController(service::generate, dispatcher, studentId)
+        status.text = "Gemini ready • course, lesson and quiz tools ready"
     }
 
     private fun sendMessage() {
         if (busy) return
         val agent = controller
-        if (agent == null) { Toast.makeText(this, "Connect Gemini first", Toast.LENGTH_SHORT).show(); return }
+        if (agent == null) { Toast.makeText(this, "AI is not configured in this build", Toast.LENGTH_SHORT).show(); return }
         val text = input.text.toString().trim()
         if (text.isEmpty()) return
         input.text.clear()
