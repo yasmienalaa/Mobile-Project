@@ -1,3 +1,15 @@
+import java.util.Properties
+
+// Read the developer's Gemini key from the untracked root local.properties.
+val learnMateLocalProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.isFile) {
+        localFile.inputStream().use { load(it) }
+    }
+}
+val geminiApiKey = learnMateLocalProperties.getProperty("GEMINI_API_KEY", "")
+val escapedGeminiApiKey = geminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")
+
 plugins {
         alias(libs.plugins.android.application)
         alias(libs.plugins.ksp)
@@ -17,6 +29,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "GEMINI_API_KEY", "\"$escapedGeminiApiKey\"")
     }
 
     buildTypes {
@@ -35,6 +49,7 @@ android {
     ////Nada Abdelmaboud
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 ksp {
